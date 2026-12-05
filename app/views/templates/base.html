@@ -15,6 +15,7 @@
     <div class="brand">FitTrack <span>Pro</span></div>
     {% set ep = request.endpoint or '' %}
     <a href="{{ url_for('dashboard.index') }}" class="{{ 'active' if ep.startswith('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('goals.index') }}" class="{{ 'active' if ep.startswith('goals') }}">Goals</a>
     {% include "partials/nav_modules.html" %}
     <span class="nav-disabled" title="Scheduled for Phase 5">Routines</span>
     <span class="nav-disabled" title="Scheduled for Phase 5">Reports</span>
