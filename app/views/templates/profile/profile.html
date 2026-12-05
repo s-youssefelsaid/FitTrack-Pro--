@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, csrf %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Profile</h1>
+  <p class="muted">Member since {{ current_user.registration_date.strftime('%d %b %Y') }}</p></header>
+<div class="grid-2">
+  <section class="card">
+    <h2>Personal details</h2>
+    <form method="post" action="{{ url_for('profile.update') }}" novalidate>
+      {{ csrf() }}
+      {{ field("full_name", "Full name", errors, values, required=true) }}
+      {{ field("email", "Email", errors, values, type="email", required=true) }}
+      {{ field("height_cm", "Height (cm)", errors, values, type="number", attrs='step="0.1" min="50" max="250"') }}
+      {{ select("preferred_routine_category", "Preferred routine category", cfg.ROUTINE_CATEGORIES, errors, values, blank="None") }}
+      {{ field("current_password", "Current password", errors, values, type="password", hint="Required only when you change your email") }}
+      <div class="actions">
+        <button type="submit" class="btn">Save</button>
+        <a class="btn btn-ghost" href="{{ url_for('profile.view') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Change password</h2>
+    <form method="post" action="{{ url_for('profile.change_password') }}" novalidate>
+      {{ csrf() }}
+      {{ field("current_password", "Current password", pw_errors, {}, type="password", required=true) }}
+      {{ field("new_password", "New password", pw_errors, {}, type="password", required=true, hint="At least 8 characters with a letter and a digit") }}
+      {{ field("confirm_new_password", "Confirm new password", pw_errors, {}, type="password", required=true) }}
+      <button type="submit" class="btn">Change password</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

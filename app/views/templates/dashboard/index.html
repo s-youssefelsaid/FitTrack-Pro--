@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Hello, {{ current_user.full_name.split(' ')[0] }}</h1>
+  <p class="muted">Today · {{ cfg_today }}</p></div></header>
+<section class="card empty">
+  <h2>Getting started</h2>
+  <p>Your account is ready. Complete your <a href="{{ url_for('profile.view') }}">profile</a>.</p>
+</section>
+{% endblock %}
