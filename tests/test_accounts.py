@@ -44,7 +44,7 @@ def test_fr02_login_logout_and_protected_pages(client):
     assert r.status_code == 302 and "/dashboard" in r.location
     assert client.get("/dashboard").status_code == 200
     client.post("/logout")
-    for url in ("/dashboard", "/profile/"):
+    for url in ("/dashboard", "/goals/", "/weight/", "/profile/"):
         r = client.get(url)
         assert r.status_code == 302 and "/login" in r.location
 
