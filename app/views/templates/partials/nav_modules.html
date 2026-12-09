@@ -1,2 +1,4 @@
 {% set ep = request.endpoint or '' %}
+<a href="{{ url_for('workouts.create') }}" class="{{ 'active' if ep.startswith('workouts') }}">Workouts</a>
 <a href="{{ url_for('meals.index') }}" class="{{ 'active' if ep.startswith('meals') or ep.startswith('foods') }}">Nutrition</a>
+<a href="{{ url_for('history.index') }}" class="{{ 'active' if ep.startswith('history') }}">History</a>

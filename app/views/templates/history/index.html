@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import confirm_delete %}
+{% block title %}History{% endblock %}
+{% block content %}
+<header class="page-head"><h1>History</h1></header>
+<nav class="tabs" aria-label="History tabs">
+  <a href="{{ url_for('history.index', tab='workouts') }}" class="{{ 'active' if tab == 'workouts' }}">Workouts</a>
+  <a href="{{ url_for('history.index', tab='meals') }}" class="{{ 'active' if tab == 'meals' }}">Meals</a>
+</nav>
+
+<form method="get" class="card filters" novalidate>
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <div class="field {{ 'has-error' if errors.start }}"><label for="start">From</label>
+    <input type="date" id="start" name="start" value="{{ args.start or '' }}">
+    {% if errors.start %}<small class="error">{{ errors.start }}</small>{% endif %}</div>
+  <div class="field {{ 'has-error' if errors.end }}"><label for="end">To</label>
+    <input type="date" id="end" name="end" value="{{ args.end or '' }}">
+    {% if errors.end %}<small class="error">{{ errors.end }}</small>{% endif %}</div>
+  {% if tab == 'meals' %}
+    <div class="field"><label for="meal_type">Meal type</label>
+      <select id="meal_type" name="meal_type"><option value="">All</option>
+        {% for m in cfg.MEAL_TYPES %}<option {{ 'selected' if args.meal_type == m }}>{{ m }}</option>{% endfor %}</select></div>
+  {% else %}
+    <div class="field"><label for="activity">Activity</label>
+      <select id="activity" name="activity"><option value="">All</option>
+        {% for a in cfg.ACTIVITY_TYPES %}<option {{ 'selected' if args.activity == a }}>{{ a }}</option>{% endfor %}</select></div>
+  {% endif %}
+  <div class="field"><label for="q">Keyword</label>
+    <input id="q" name="q" value="{{ args.q or '' }}" placeholder="{{ 'Food name or notes' if tab == 'meals' else 'Notes or exercise name' }}"></div>
+  <div class="actions"><button class="btn" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{{ url_for('history.index', tab=tab) }}">Clear filters</a></div>
+</form>
+
+{% if result %}
+  {% if result.total == 0 %}
+    <section class="card empty">
+      {% if result.filtered %}
+        <p>No records match your filters.</p>
+        <a class="btn btn-ghost" href="{{ url_for('history.index', tab=tab) }}">Clear filters</a>
+      {% elif tab == 'meals' %}
+        <p>No meals logged yet.</p><a class="btn" href="{{ url_for('meals.index') }}">Log a meal</a>
+      {% else %}
+        <p>No workouts logged yet.</p><a class="btn" href="{{ url_for('workouts.create') }}">Log a workout</a>
+      {% endif %}
+    </section>
+  {% else %}
+    <p class="summary-line">
+      {{ result.total }} {{ 'entries' if tab == 'meals' else 'sessions' }} ·
+      {% if tab == 'meals' %}{{ '%g'|format(result.sum|round(1)) }} kcal estimated{% else %}{{ result.sum }} minutes in total{% endif %}
+    </p>
+    <div class="card table-wrap"><table>
+      {% if tab == 'meals' %}
+        <thead><tr><th>Date</th><th>Meal</th><th>Food</th><th>Servings</th><th>kcal</th><th>Notes</th><th></th></tr></thead>
+        <tbody>{% for m in result.rows %}
+          <tr><td>{{ m.meal_date }}</td><td>{{ m.meal_type }}</td><td>{{ m.food_name_snapshot }}</td>
+            <td>{{ '%g'|format(m.serving_quantity|float) }}</td><td>{{ '%g'|format(m.estimated_calories|float) }}</td>
+            <td>{{ m.notes or '' }}</td>
+            <td class="row-actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('meals.edit', entry_id=m.meal_entry_id) }}">Edit</a>
+              {{ confirm_delete(url_for('meals.delete', entry_id=m.meal_entry_id)) }}</td></tr>
+        {% endfor %}</tbody>
+      {% else %}
+        <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Exercises</th><th>Notes</th><th></th></tr></thead>
+        <tbody>{% for w in result.rows %}
+          <tr><td><a href="{{ url_for('workouts.detail', workout_id=w.workout_id) }}">{{ w.workout_date }}</a></td>
+            <td>{{ w.activity_type }}</td><td>{{ w.duration_minutes }}</td><td>{{ w.exercises|length }}</td>
+            <td>{{ (w.notes or '')|truncate(40) }}</td>
+            <td class="row-actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('workouts.edit', workout_id=w.workout_id) }}">Edit</a>
+              {{ confirm_delete(url_for('workouts.delete', workout_id=w.workout_id), "Delete", "Delete this workout and all its exercises?") }}</td></tr>
+        {% endfor %}</tbody>
+      {% endif %}
+    </table></div>
+    {% if result.pages > 1 %}
+    <nav class="pager" aria-label="Pages">
+      {% if result.page > 1 %}<a href="{{ url_for('history.index', page=result.page - 1, **args) }}">← Newer</a>{% endif %}
+      <span>Page {{ result.page }} of {{ result.pages }}</span>
+      {% if result.page < result.pages %}<a href="{{ url_for('history.index', page=result.page + 1, **args) }}">Older →</a>{% endif %}
+    </nav>
+    {% endif %}
+  {% endif %}
+{% endif %}
+{% endblock %}

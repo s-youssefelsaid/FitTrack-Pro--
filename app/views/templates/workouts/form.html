@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, textarea, csrf %}
+{% block title %}{{ 'Edit workout' if workout else 'Log workout' }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Edit workout' if workout else 'Log workout' }}</h1></header>
+<div class="grid-main-side">
+<section class="card">
+  <form method="post" novalidate id="workoutForm">
+    {{ csrf() }}
+    <div class="grid-3 tight">
+      {{ field("workout_date", "Date", errors, values, type="date", required=true, attrs='max="' ~ cfg_today ~ '"') }}
+      {{ select("activity_type", "Activity type", cfg.ACTIVITY_TYPES, errors, values, required=true) }}
+      {{ field("duration_minutes", "Duration (minutes)", errors, values, type="number", required=true, hint="1–600", attrs='min="1" max="600" step="1"') }}
+    </div>
+    {{ textarea("notes", "Notes", errors, values, maxlength=500) }}
+
+    <h2>Exercises <small class="muted">(optional)</small></h2>
+    {% set ex_errors = [] %}
+    {% for k, msg in errors.items() if k.startswith('exercise_') %}{% set _ = ex_errors.append(msg) %}{% endfor %}
+    {% if ex_errors %}<ul class="error-list">{% for m in ex_errors %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+    <div class="table-wrap">
+    <table class="ex-table">
+      <thead><tr><th>#</th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Resistance (kg)</th><th>Volume</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="exRows">
+      {% for r in rows %}
+        <tr class="ex-row">
+          <td class="ex-n">{{ loop.index }}</td>
+          <td><input name="ex_name" value="{{ r.name }}" maxlength="60" aria-label="Exercise name"></td>
+          <td><input name="ex_sets" type="number" min="1" max="20" value="{{ r.sets }}" aria-label="Sets"></td>
+          <td><input name="ex_reps" type="number" min="1" max="200" value="{{ r.reps }}" aria-label="Repetitions"></td>
+          <td><input name="ex_resistance" type="number" min="0" max="1000" step="0.01" value="{{ r.resistance }}" aria-label="Resistance"></td>
+          <td class="ex-vol">—</td>
+          <td><input name="ex_notes" value="{{ r.notes }}" maxlength="200" aria-label="Exercise notes"></td>
+          <td><button type="button" class="btn btn-ghost btn-sm ex-remove">Remove</button></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p id="exEmpty" class="muted" {% if rows %}hidden{% endif %}>No exercises added. That is fine for a run or a yoga class.</p>
+    <button type="button" class="btn btn-ghost" id="addEx">+ Add exercise</button>
+
+    <div class="actions">
+      <button type="submit" class="btn">Save workout</button>
+      <a class="btn btn-ghost" href="{{ url_for('workouts.detail', workout_id=workout.workout_id) if workout else url_for('dashboard.index') }}">Cancel</a>
+    </div>
+  </form>
+  <template id="exTemplate">
+    <tr class="ex-row">
+      <td class="ex-n"></td>
+      <td><input name="ex_name" maxlength="60" aria-label="Exercise name"></td>
+      <td><input name="ex_sets" type="number" min="1" max="20" aria-label="Sets"></td>
+      <td><input name="ex_reps" type="number" min="1" max="200" aria-label="Repetitions"></td>
+      <td><input name="ex_resistance" type="number" min="0" max="1000" step="0.01" aria-label="Resistance"></td>
+      <td class="ex-vol">—</td>
+      <td><input name="ex_notes" maxlength="200" aria-label="Exercise notes"></td>
+      <td><button type="button" class="btn btn-ghost btn-sm ex-remove">Remove</button></td>
+    </tr>
+  </template>
+</section>
+<aside class="card">
+  <h2>Recent workouts</h2>
+  {% if recent %}
+    <ul class="plain">{% for w in recent %}
+      <li><a href="{{ url_for('workouts.detail', workout_id=w.workout_id) }}">{{ w.workout_date }} · {{ w.activity_type }} · {{ w.duration_minutes }} min</a></li>
+    {% endfor %}</ul>
+  {% else %}<p class="muted">No workouts yet.</p>{% endif %}
+</aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/workout_form.js') }}"></script>{% endblock %}
