@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, csrf %}
+{% block title %}Edit meal entry{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Edit meal entry</h1></header>
+<section class="card narrow">
+  {% set food_opts = [] %}
+  {% for f in foods %}{% set _ = food_opts.append((f.food_id, f.food_name ~ ' — ' ~ f.serving_description ~ (' (custom)' if f.is_custom else ''))) %}{% endfor %}
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {{ field("meal_date", "Date", errors, values, type="date", required=true, attrs='max="' ~ cfg_today ~ '"') }}
+    {{ select("meal_type", "Meal type", cfg.MEAL_TYPES, errors, values, required=true) }}
+    {{ select("food_id", "Food", food_opts, errors, values, required=true) }}
+    {{ field("serving_quantity", "Servings", errors, values, type="number", required=true, attrs='step="0.01" min="0.1" max="50"') }}
+    {{ field("notes", "Notes", errors, values, attrs='maxlength="200"') }}
+    <div class="actions">
+      <button type="submit" class="btn">Save</button>
+      <a class="btn btn-ghost" href="{{ url_for('meals.index', day=entry.meal_date.isoformat()) }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

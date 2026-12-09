@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Foods{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Food list</h1><a class="btn btn-ghost" href="{{ url_for('meals.index') }}">← Back to Log meal</a></header>
+<div class="grid-main-side">
+<section class="card table-wrap">
+  <table>
+    <thead><tr><th>Food</th><th>Serving</th><th>kcal</th><th>Protein</th><th>Carbs</th><th>Fat</th><th>Source</th><th></th></tr></thead>
+    <tbody>{% for f in foods %}
+      <tr><td>{{ f.food_name }}</td><td>{{ f.serving_description }}</td><td>{{ '%g'|format(f.calories_per_serving|float) }}</td>
+        {% for v in [f.protein_g, f.carbs_g, f.fat_g] %}<td>{{ ('%g g'|format(v|float)) if v is not none else '—' }}</td>{% endfor %}
+        <td><span class="badge {{ 'badge-on' if f.is_custom else 'badge-off' }}">{{ 'Custom' if f.is_custom else 'System' }}</span></td>
+        <td>{% if f.is_custom %}<a class="btn btn-ghost btn-sm" href="{{ url_for('foods.edit', food_id=f.food_id) }}">Edit</a>{% endif %}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</section>
+<aside class="card">
+  <h2>Add custom food</h2>
+  {% if confirm %}<div class="flash flash-warn">{{ confirm }}</div>{% endif %}
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {% include "foods/_fields.html" %}
+    {% if confirm %}<input type="hidden" name="confirm_duplicate" value="1">{% endif %}
+    <button type="submit" class="btn">{{ 'Save anyway' if confirm else 'Add food' }}</button>
+  </form>
+  <p class="muted small">Custom foods are visible only to you.</p>
+</aside>
+</div>
+{% endblock %}

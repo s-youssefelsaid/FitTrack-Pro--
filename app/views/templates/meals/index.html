@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, csrf, confirm_delete %}
+{% block title %}Nutrition{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Nutrition</h1>
+  <form method="get" class="inline day-picker">
+    <label for="day" class="sr-only">Day</label>
+    <input type="date" id="day" name="day" value="{{ summary.day.isoformat() }}" max="{{ today }}">
+    <button class="btn btn-ghost btn-sm" type="submit">Show day</button>
+  </form>
+</header>
+<div class="grid-main-side">
+<section class="card">
+  <h2>Log meal</h2>
+  {% set food_opts = [] %}
+  {% for f in foods %}{% set _ = food_opts.append((f.food_id, f.food_name ~ ' — ' ~ f.serving_description ~ ' · ' ~ ('%g'|format(f.calories_per_serving|float)) ~ ' kcal' ~ (' (custom)' if f.is_custom else ''))) %}{% endfor %}
+  <form method="post" novalidate>
+    {{ csrf() }}
+    <div class="grid-2 tight">
+      {{ field("meal_date", "Date", errors, values, type="date", required=true, attrs='max="' ~ today ~ '"') }}
+      {{ select("meal_type", "Meal type", cfg.MEAL_TYPES, errors, values, required=true) }}
+    </div>
+    {{ select("food_id", "Food", food_opts, errors, values, required=true, blank="Choose a food…") }}
+    <p class="small">Food not in the list? <a href="{{ url_for('foods.index') }}">Add a custom food</a></p>
+    <div class="grid-2 tight">
+      {{ field("serving_quantity", "Servings", errors, values, type="number", required=true, hint="0.1–50, e.g. 1.5", attrs='step="0.01" min="0.1" max="50"') }}
+      {{ field("notes", "Notes", errors, values, attrs='maxlength="200"') }}
+    </div>
+    <button type="submit" class="btn">Add to meal</button>
+  </form>
+</section>
+
+<aside class="card">
+  <h2>Totals · {{ summary.day.isoformat() }}</h2>
+  {% if summary.count == 0 %}
+    <p class="empty-inline">No meals logged {{ 'today' if summary.day.isoformat() == today else 'on this day' }}.</p>
+    {% if not summary.goal %}<p class="muted small"><a href="{{ url_for('goals.create', type='CALORIES') }}">Create a calorie goal</a> to compare.</p>{% endif %}
+  {% else %}
+    <p class="big">{{ '%g'|format(summary.calories) }} <small>kcal (estimated)</small></p>
+    {% if summary.goal %}
+      <div class="bar"><span class="fill {{ 'warn' if summary.goal.over else 'ok' }}" style="width: {{ [summary.goal.pct, 100]|min }}%"></span></div>
+      <p>Target {{ '%g'|format(summary.goal.target) }} kcal ·
+        {% if summary.goal.over %}<span class="status-warn">{{ '%g'|format(summary.goal.over) }} kcal over</span>
+        {% else %}{{ '%g'|format(summary.goal.remaining) }} kcal remaining{% endif %} ({{ summary.goal.pct }}%)</p>
+    {% else %}
+      <p class="muted small">No active calorie goal. <a href="{{ url_for('goals.create', type='CALORIES') }}">Create one</a></p>
+    {% endif %}
+    <ul class="macros">
+      {% for key, label in [('protein','Protein'),('carbs','Carbs'),('fat','Fat')] %}
+        {% set m = summary.macros[key] %}
+        <li><span>{{ label }}</span>
+          {% if m.value is none %}<span class="muted">Not enough data</span>
+          {% else %}<strong>{{ '%g'|format(m.value) }} g</strong>
+            {% if not m.complete %}<small class="muted">based on {{ m.known }} of {{ m.of }} entries</small>{% endif %}{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</aside>
+</div>
+
+{% if summary.entries %}
+<section class="card">
+  <h2>Entries</h2>
+  {% for mt in cfg.MEAL_TYPES %}
+    {% set rows = summary.entries|selectattr('meal_type', 'equalto', mt)|list %}
+    {% if rows %}
+      <h3>{{ mt }}</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Food</th><th>Servings</th><th>kcal</th><th>P</th><th>C</th><th>F</th><th></th></tr></thead>
+        <tbody>{% for e in rows %}
+          <tr><td>{{ e.food_name_snapshot }}</td><td>{{ '%g'|format(e.serving_quantity|float) }}</td>
+            <td>{{ '%g'|format(e.estimated_calories|float) }}</td>
+            {% for v in [e.estimated_protein, e.estimated_carbs, e.estimated_fat] %}
+              <td>{{ ('%g'|format(v|float)) if v is not none else '—' }}</td>{% endfor %}
+            <td class="row-actions"><a class="btn btn-ghost btn-sm" href="{{ url_for('meals.edit', entry_id=e.meal_entry_id) }}">Edit</a>
+              {{ confirm_delete(url_for('meals.delete', entry_id=e.meal_entry_id)) }}</td></tr>
+        {% endfor %}</tbody></table></div>
+    {% endif %}
+  {% endfor %}
+  <p class="muted small">Values are estimates: calories per serving × servings, saved when the entry was logged.</p>
+</section>
+{% endif %}
+{% endblock %}
