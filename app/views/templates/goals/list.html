@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Goals{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Goals</h1>
+  <a class="btn" href="{{ url_for('goals.create') }}">+ Add goal</a>
+</header>
+<p class="notice">Goals are personal targets you choose. They are not medical advice.</p>
+{% if not goals %}
+  <section class="card empty">
+    <h2>No goals yet</h2>
+    <p>Set a calorie, workout-frequency, workout-duration or body-weight target to track your progress.</p>
+    <a class="btn" href="{{ url_for('goals.create') }}">Create your first goal</a>
+  </section>
+{% else %}
+<div class="table-wrap card">
+<table>
+  <thead><tr><th>Title</th><th>Type</th><th>Target</th><th>Period</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for g in goals %}
+    <tr class="{{ 'inactive' if not g.is_active }}">
+      <td>{{ g.title }}</td>
+      <td>{{ g.type_label }}</td>
+      <td>{{ '%g'|format(g.target_value|float) }} {{ g.unit }}</td>
+      <td>{{ g.start_date }} → {{ g.end_date or 'open' }}</td>
+      <td><span class="badge {{ 'badge-on' if g.is_active else 'badge-off' }}">{{ 'Active' if g.is_active else 'Inactive' }}</span></td>
+      <td class="row-actions">
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('goals.edit', goal_id=g.goal_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('goals.set_status', goal_id=g.goal_id) }}" class="inline">
+          {{ csrf() }}
+          <input type="hidden" name="active" value="{{ '0' if g.is_active else '1' }}">
+          <button class="btn btn-ghost btn-sm" type="submit">{{ 'Deactivate' if g.is_active else 'Reactivate' }}</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}
