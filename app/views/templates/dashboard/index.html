@@ -1,19 +1,72 @@
 {% extends "base.html" %}
+{% from "partials/progress.html" import progress_card %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<header class="page-head"><div><h1>Hello, {{ current_user.full_name.split(' ')[0] }}</h1>
-  <p class="muted">Today · {{ cfg_today }}</p></div></header>
-<div class="grid-2">
+<header class="page-head">
+  <div><h1>Hello, {{ current_user.full_name.split(' ')[0] }}</h1>
+    <p class="muted">Today · {{ cfg_today }}</p></div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('workouts.create') }}">+ Log workout</a>
+    <a class="btn btn-ghost" href="{{ url_for('meals.index') }}">+ Log meal</a>
+  </div>
+</header>
+
+{% if not progress and not recent and not nutrition.count and not latest_weight %}
+  <section class="card empty">
+    <h2>Getting started</h2>
+    <p>Create a goal, log your first workout or meal, and record your weight. Your progress will appear here.</p>
+  </section>
+{% endif %}
+
+<div class="grid-3">
+  <section class="card stat">
+    <h3>Calories today</h3>
+    {% if nutrition.count %}
+      <p class="big">{{ '%g'|format(nutrition.calories) }} <small>kcal</small></p>
+      {% if nutrition.goal %}<p class="muted">Target {{ '%g'|format(nutrition.goal.target) }} kcal ·
+        {% if nutrition.goal.over %}{{ '%g'|format(nutrition.goal.over) }} over{% else %}{{ '%g'|format(nutrition.goal.remaining) }} remaining{% endif %}</p>
+      {% else %}<p class="muted"><a href="{{ url_for('goals.create', type='CALORIES') }}">Set a calorie goal</a></p>{% endif %}
+    {% else %}
+      <p class="empty-inline">No meals logged today. <a href="{{ url_for('meals.index') }}">Log a meal</a></p>
+    {% endif %}
+  </section>
+  <section class="card stat">
+    <h3>Workouts (recent)</h3>
+    {% if recent %}
+      <p class="big">{{ recent|length }}</p><p class="muted">latest: {{ recent[0].activity_type }} on {{ recent[0].workout_date }}</p>
+    {% else %}
+      <p class="empty-inline">No workouts yet. <a href="{{ url_for('workouts.create') }}">Log a workout</a></p>
+    {% endif %}
+  </section>
   <section class="card stat">
     <h3>Latest weight</h3>
     {% if latest_weight %}
       <p class="big">{{ '%g'|format(latest_weight.weight_kg|float) }} <small>kg</small></p><p class="muted">{{ latest_weight.measurement_date }}</p>
-    {% else %}<p class="empty-inline">No weight recorded. <a href="{{ url_for('weight.index') }}">Record weight</a></p>{% endif %}
-  </section>
-  <section class="card">
-    <h3>Active goals</h3>
-    {% if goals %}<ul class="plain">{% for g in goals %}<li>{{ g.title }} · {{ g.type_label }} · {{ '%g'|format(g.target_value|float) }} {{ g.unit }}</li>{% endfor %}</ul>
-    {% else %}<p class="empty-inline">No active goals. <a href="{{ url_for('goals.create') }}">Create a goal</a></p>{% endif %}
+    {% else %}
+      <p class="empty-inline">No weight recorded. <a href="{{ url_for('weight.index') }}">Record weight</a></p>
+    {% endif %}
   </section>
 </div>
+
+<section class="card">
+  <h2>Goal progress</h2>
+  {% if progress %}
+    <div class="grid-2">{% for p in progress %}{{ progress_card(p) }}{% endfor %}</div>
+  {% else %}
+    <p class="empty-inline">No active goals. <a href="{{ url_for('goals.create') }}">Create a goal</a></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Recent workouts</h2>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Exercises</th></tr></thead>
+    <tbody>{% for w in recent %}
+      <tr><td><a href="{{ url_for('workouts.detail', workout_id=w.workout_id) }}">{{ w.workout_date }}</a></td>
+          <td>{{ w.activity_type }}</td><td>{{ w.duration_minutes }}</td><td>{{ w.exercises|length }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<p class="muted">Your workouts will appear here.</p>{% endif %}
+</section>
+<p class="muted small">Charts, estimated calories burned, Smart Coach and reminders arrive in the final phase.</p>
 {% endblock %}

@@ -1,0 +1,15 @@
+{% macro progress_card(p, compact=false) -%}
+  <div class="progress {{ 'compact' if compact }}">
+    {% if not compact %}<div class="progress-title">{{ p.goal.title }} <span class="muted">· {{ p.goal.type_label }}</span></div>{% endif %}
+    {% if p.percent is none %}
+      <div class="progress-empty">{{ p.message }}</div>
+    {% else %}
+      {% set cls = {'Achieved': 'ok', 'On track': 'ok', 'Behind': 'warn'}[p.status] %}
+      <div class="bar" role="progressbar" aria-valuenow="{{ p.percent }}" aria-valuemin="0" aria-valuemax="100">
+        <span class="fill {{ cls }}" style="width: {{ [p.percent, 100]|min }}%"></span>
+      </div>
+      <div class="progress-text"><strong>{{ p.percent }}%</strong> · <span class="status-{{ cls }}">{{ p.status }}</span>
+        {% if not compact %}<br><span class="muted">{{ p.detail }}</span>{% endif %}</div>
+    {% endif %}
+  </div>
+{%- endmacro %}

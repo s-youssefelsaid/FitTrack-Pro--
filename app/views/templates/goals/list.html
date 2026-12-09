@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "partials/forms.html" import csrf %}
+{% from "partials/progress.html" import progress_card %}
 {% block title %}Goals{% endblock %}
 {% block content %}
 <header class="page-head">
@@ -16,7 +17,7 @@
 {% else %}
 <div class="table-wrap card">
 <table>
-  <thead><tr><th>Title</th><th>Type</th><th>Target</th><th>Period</th><th>Status</th><th></th></tr></thead>
+  <thead><tr><th>Title</th><th>Type</th><th>Target</th><th>Period</th><th>Status</th><th>Progress</th><th></th></tr></thead>
   <tbody>
   {% for g in goals %}
     <tr class="{{ 'inactive' if not g.is_active }}">
@@ -25,6 +26,10 @@
       <td>{{ '%g'|format(g.target_value|float) }} {{ g.unit }}</td>
       <td>{{ g.start_date }} → {{ g.end_date or 'open' }}</td>
       <td><span class="badge {{ 'badge-on' if g.is_active else 'badge-off' }}">{{ 'Active' if g.is_active else 'Inactive' }}</span></td>
+      <td class="progress-cell">
+        {% if g.is_active and progress.get(g.goal_id) %}{{ progress_card(progress[g.goal_id], compact=true) }}
+        {% else %}<span class="muted">—</span>{% endif %}
+      </td>
       <td class="row-actions">
         <a class="btn btn-ghost btn-sm" href="{{ url_for('goals.edit', goal_id=g.goal_id) }}">Edit</a>
         <form method="post" action="{{ url_for('goals.set_status', goal_id=g.goal_id) }}" class="inline">
