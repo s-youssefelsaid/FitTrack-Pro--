@@ -54,7 +54,7 @@
 {% endblock %}
 {% block scripts %}
 {% if chart %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>
 <script>
   const pts = {{ chart|tojson }};
   new Chart(document.getElementById('weightChart'), {

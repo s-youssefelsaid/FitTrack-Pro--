@@ -32,6 +32,10 @@ class MealRepository:
         return {d: float(total) for d, total in rows}
 
     @staticmethod
+    def count_for_user(user_id: int) -> int:
+        return db.session.scalar(select(func.count()).where(MealEntry.user_id == user_id)) or 0
+
+    @staticmethod
     def add(entry: MealEntry) -> MealEntry:
         db.session.add(entry)
         db.session.commit()
