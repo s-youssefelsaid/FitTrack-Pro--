@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}My routines{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>My routines</h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('routines.shared') }}">Shared with me</a>
+    <a class="btn" href="{{ url_for('routines.create') }}">+ New routine</a>
+  </div>
+</header>
+<form method="get" class="card filters routine-filters" novalidate>
+  <div class="field"><label for="q">Title</label><input id="q" name="q" value="{{ args.get('q', '') }}" placeholder="Search by title"></div>
+  <div class="field"><label for="category">Category</label>
+    <select id="category" name="category"><option value="">All</option>
+      {% for cat in routine_categories %}<option {{ 'selected' if args.get('category') == cat }}>{{ cat }}</option>{% endfor %}</select></div>
+  <div class="field"><label for="sort">Sort</label>
+    <select id="sort" name="sort">
+      {% for key, text in [('title','Title A–Z'),('category','Category'),('newest','Newest first')] %}
+        <option value="{{ key }}" {{ 'selected' if args.get('sort', 'title') == key }}>{{ text }}</option>{% endfor %}</select></div>
+  <div class="actions"><button class="btn" type="submit">Apply</button>
+    <a class="btn btn-ghost" href="{{ url_for('routines.index') }}">Clear</a></div>
+</form>
+
+<section class="card">
+  {% if routines %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Title</th><th>Category</th><th>Exercises</th><th>Shared with</th><th></th></tr></thead>
+    <tbody>{% for r in routines %}
+      <tr><td><a href="{{ url_for('routines.detail', routine_id=r.routine_id) }}">{{ r.title }}</a></td>
+        <td>{{ r.category }}</td><td>{{ r.exercises|length }}</td>
+        <td>{{ r.shares|selectattr('is_active')|list|length }}</td>
+        <td class="row-actions">
+          <form method="post" action="{{ url_for('routines.favorite', routine_id=r.routine_id) }}" class="inline">{{ csrf() }}
+            <input type="hidden" name="next" value="{{ url_for('routines.index') }}">
+            <button class="btn btn-ghost btn-sm" type="submit" aria-label="Toggle favorite">{{ '★' if r.routine_id in fav_ids else '☆' }}</button></form>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('routines.edit', routine_id=r.routine_id) }}">Edit</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% elif args.get('q') or args.get('category') %}
+    <div class="empty"><p>No routines match your filters.</p><a class="btn btn-ghost" href="{{ url_for('routines.index') }}">Clear filters</a></div>
+  {% else %}
+    <div class="empty"><p>No routines yet. A routine is a reusable list of exercises.</p>
+      <a class="btn" href="{{ url_for('routines.create') }}">Create your first routine</a></div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="page-head" style="margin-bottom:.6rem"><h2 style="margin:0">★ Favorites</h2>
+    <form method="get" class="inline day-picker">
+      {% for k in ['q','category','sort'] %}{% if args.get(k) %}<input type="hidden" name="{{ k }}" value="{{ args.get(k) }}">{% endif %}{% endfor %}
+      <label for="fav_category" class="sr-only">Favorite category</label>
+      <select id="fav_category" name="fav_category"><option value="">All categories</option>
+        {% for cat in routine_categories %}<option {{ 'selected' if args.get('fav_category') == cat }}>{{ cat }}</option>{% endfor %}</select>
+      <button class="btn btn-ghost btn-sm" type="submit">Filter</button></form></div>
+  {% if favorites %}
+    <ul class="plain">{% for r in favorites %}
+      <li><a href="{{ url_for('routines.detail', routine_id=r.routine_id) }}">{{ r.title }}</a> · {{ r.category }}
+        {% if r.owner_user_id != current_user.user_id %}<span class="badge badge-off">by {{ r.owner.full_name }}</span>{% endif %}</li>
+    {% endfor %}</ul>
+  {% else %}<p class="muted">Star a routine to keep it here.</p>{% endif %}
+</section>
+{% endblock %}
