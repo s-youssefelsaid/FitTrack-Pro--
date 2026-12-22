@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import confirm_delete %}
+{% block title %}Workout{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>{{ workout.activity_type }} · {{ workout.workout_date }}</h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('workouts.edit', workout_id=workout.workout_id) }}">Edit</a>
+    {{ confirm_delete(url_for('workouts.delete', workout_id=workout.workout_id), "Delete",
+                      "Delete this workout and all its exercises? This cannot be undone.") }}
+  </div>
+</header>
+<section class="card">
+  <p><strong>{{ workout.duration_minutes }}</strong> minutes</p>
+  {% if workout.notes %}<p>{{ workout.notes }}</p>{% endif %}
+  {% if workout.exercises %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Resistance</th><th>Volume</th><th>Notes</th></tr></thead>
+    <tbody>{% for e in workout.exercises %}
+      <tr><td>{{ loop.index }}</td><td>{{ e.exercise_name }}</td><td>{{ e.sets }}</td><td>{{ e.repetitions }}</td>
+        <td>{{ ('%g kg'|format(e.resistance|float)) if e.resistance is not none else 'Body weight' }}</td>
+        <td>{{ ('%g kg'|format(e.volume)) if e.volume is not none else '—' }}</td><td>{{ e.notes or '' }}</td></tr>
+    {% endfor %}</tbody></table></div>
+    <p class="muted small">Volume = sets × repetitions × resistance, shown for information only.</p>
+  {% else %}<p class="muted">No exercise details recorded.</p>{% endif %}
+</section>
+<a href="{{ url_for('history.index') }}">← Back to history</a>
+{% endblock %}
