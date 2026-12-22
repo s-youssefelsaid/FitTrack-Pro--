@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf %}
+{% block title %}Shared with me{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Shared with me</h1><a class="btn btn-ghost" href="{{ url_for('routines.index') }}">← My routines</a></header>
+<section class="card">
+  {% if routines %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Title</th><th>Category</th><th>Owner</th><th></th></tr></thead>
+    <tbody>{% for r in routines %}
+      <tr><td><a href="{{ url_for('routines.detail', routine_id=r.routine_id) }}">{{ r.title }}</a></td><td>{{ r.category }}</td><td>{{ r.owner.full_name }}</td>
+        <td class="row-actions">
+          <form method="post" action="{{ url_for('routines.favorite', routine_id=r.routine_id) }}" class="inline">{{ csrf() }}
+            <input type="hidden" name="next" value="{{ url_for('routines.shared') }}">
+            <button class="btn btn-ghost btn-sm" type="submit" aria-label="Toggle favorite">{{ '★' if r.routine_id in fav_ids else '☆' }}</button></form>
+          <form method="post" action="{{ url_for('routines.copy', routine_id=r.routine_id) }}" class="inline">{{ csrf() }}
+            <button class="btn btn-ghost btn-sm" type="submit">Copy</button></form></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}
+    <div class="empty"><p>No routines are shared with you right now.</p></div>
+  {% endif %}
+</section>
+{% endblock %}
