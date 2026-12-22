@@ -1,0 +1,10 @@
+{% from "partials/forms.html" import field %}
+{{ field("food_name", "Name", errors, values, required=true, attrs='maxlength="60"') }}
+{{ field("serving_description", "Serving description", errors, values, required=true, hint="e.g. 1 cup (200 g)", attrs='maxlength="60"') }}
+{{ field("calories_per_serving", "Calories per serving (kcal)", errors, values, type="number", required=true, hint="0–5000", attrs='step="0.01" min="0" max="5000"') }}
+<div class="grid-3 tight">
+  {{ field("protein_g", "Protein (g)", errors, values, type="number", hint="Optional", attrs='step="0.01" min="0" max="1000"') }}
+  {{ field("carbs_g", "Carbohydrate (g)", errors, values, type="number", hint="Optional", attrs='step="0.01" min="0" max="1000"') }}
+  {{ field("fat_g", "Fat (g)", errors, values, type="number", hint="Optional", attrs='step="0.01" min="0" max="1000"') }}
+</div>
+<p class="muted small">Leave a macronutrient empty if you do not know it — it will never be counted as zero.</p>

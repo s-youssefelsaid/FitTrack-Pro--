@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 
 from ..services.errors import ConflictError, ValidationError
 from ..services.goal_service import GoalService
+from ..services.progress_service import ProgressService
 from .base import form_values, get_or_404, render_form, today_iso
 
 bp = Blueprint("goals", __name__, url_prefix="/goals")
@@ -12,7 +13,8 @@ bp = Blueprint("goals", __name__, url_prefix="/goals")
 @login_required
 def index():
     goals = GoalService.list_goals(current_user)
-    return render_template("goals/list.html", goals=goals)
+    progress = {p.goal.goal_id: p for p in ProgressService.active_progress(current_user)}
+    return render_template("goals/list.html", goals=goals, progress=progress)
 
 
 @bp.route("/new", methods=["GET", "POST"])
