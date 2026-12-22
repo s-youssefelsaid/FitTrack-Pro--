@@ -11,6 +11,8 @@ class Workout(db.Model):
     activity_type = db.Column(db.String(20), nullable=False)
     duration_minutes = db.Column(db.Integer, nullable=False)
     notes = db.Column(db.String(500))
+    routine_id = db.Column(db.Integer, db.ForeignKey("workout_routines.routine_id",
+                                                     ondelete="SET NULL"), index=True)
 
     exercises = db.relationship(
         "ExerciseEntry", back_populates="workout", cascade="all, delete-orphan",
