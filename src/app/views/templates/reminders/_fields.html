@@ -1,0 +1,15 @@
+{% from "partials/forms.html" import field, select %}
+<div class="grid-2 tight">
+  {{ select("reminder_type", "Type", cfg.REMINDER_TYPES.items()|list, errors, values, required=true) }}
+  {{ field("reminder_time", "Time", errors, values, type="time", required=true) }}
+</div>
+<fieldset class="field days {{ 'has-error' if errors.get('days') }}">
+  <legend>Days</legend>
+  <div class="day-checks">
+  {% for d in cfg.REMINDER_DAYS %}
+    <label class="check"><input type="checkbox" name="days" value="{{ loop.index0 }}" {{ 'checked' if loop.index0 in values.get('days', []) }}> {{ d }}</label>
+  {% endfor %}
+  </div>
+  {% if errors.get('days') %}<small class="error">{{ errors.days }}</small>{% endif %}
+</fieldset>
+{{ field("label", "Label", errors, values, hint="Optional, up to 40 characters", attrs='maxlength="40"') }}

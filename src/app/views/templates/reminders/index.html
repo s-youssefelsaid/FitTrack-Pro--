@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf, confirm_delete %}
+{% block title %}Reminders{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Reminders</h1></header>
+<div class="grid-main-side">
+<section class="card">
+  {% if reminders %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>Type</th><th>Days</th><th>Label</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in reminders %}
+      <tr class="{{ 'inactive' if not r.is_active }}"><td>{{ r.reminder_time.strftime('%H:%M') }}</td><td>{{ r.type_label }}</td>
+        <td>{{ r.days_label }}</td><td>{{ r.label or '' }}</td>
+        <td><span class="badge {{ 'badge-on' if r.is_active else 'badge-off' }}">{{ 'Active' if r.is_active else 'Inactive' }}</span></td>
+        <td class="row-actions">
+          <form method="post" action="{{ url_for('reminders.set_status', reminder_id=r.reminder_id) }}" class="inline">{{ csrf() }}
+            <input type="hidden" name="active" value="{{ '0' if r.is_active else '1' }}">
+            <button class="btn btn-ghost btn-sm" type="submit">{{ 'Deactivate' if r.is_active else 'Activate' }}</button></form>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('reminders.edit', reminder_id=r.reminder_id) }}">Edit</a>
+          {{ confirm_delete(url_for('reminders.delete', reminder_id=r.reminder_id)) }}</td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}
+    <div class="empty"><p>No reminders yet.</p></div>
+  {% endif %}
+  <p class="muted small">Due reminders appear on your Dashboard while you have the app open (your browser's time zone). No emails or push notifications are sent; missed reminders are not queued. Up to {{ cfg.REMINDER_MAX }} reminders.</p>
+</section>
+<aside class="card">
+  <h2>New reminder</h2>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {% include "reminders/_fields.html" %}
+    <button class="btn" type="submit">Save reminder</button>
+  </form>
+</aside>
+</div>
+{% endblock %}
