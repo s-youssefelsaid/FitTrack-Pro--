@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="card empty">
+  <h1>Not found</h1>
+  <p>The page or record you asked for does not exist.</p>
+  <a class="btn" href="{{ url_for('dashboard.home') }}">Go to dashboard</a>
+</section>
+{% endblock %}
