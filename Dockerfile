@@ -12,7 +12,8 @@ RUN useradd --create-home --uid 1000 fittrack
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY --chown=fittrack:fittrack app ./app
+ENV PYTHONPATH=/app/src
+COPY --chown=fittrack:fittrack src ./src
 COPY --chown=fittrack:fittrack database ./database
 COPY --chown=fittrack:fittrack wsgi.py run.py ./
 

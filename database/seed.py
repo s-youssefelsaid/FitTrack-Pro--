@@ -3,10 +3,13 @@ import os
 import sys
 from datetime import date, time, timedelta
 
+if __name__ == "__main__":
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
 from app import create_app
 from app.extensions import db
 from app.models import (ExerciseEntry, FitnessGoal, Food, MealEntry, Reminder, RoutineExercise,
-                        RoutineShare, User, WeightEntry, Workout, WorkoutRoutine)
+                        RoutineShare, User, WaterEntry, WeightEntry, Workout, WorkoutRoutine)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEMO_PASSWORD = "Fittrack123"
@@ -132,15 +135,33 @@ def seed_routines():
     db.session.commit()
 
 
+def seed_water():
+    mona = db.session.query(User).filter_by(email="mona@example.com").first()
+    if mona is None or db.session.query(WaterEntry).count():
+        return
+    mona.water_target_ml = 2000
+    today = date.today()
+    for days_ago, amounts in ((0, (500, 250)), (1, (750, 500, 500)), (2, (500, 500, 250, 750))):
+        for ml in amounts:
+            db.session.add(WaterEntry(user_id=mona.user_id, entry_date=today - timedelta(days=days_ago),
+                                      amount_ml=ml))
+    db.session.commit()
+
+
+def seed_all(reset=False):
+    if reset:
+        db.drop_all()
+        db.create_all()
+    seed_foods()
+    seed_demo()
+    seed_routines()
+    seed_water()
+
+
 def main():
     app = create_app()
     with app.app_context():
-        if "--reset" in sys.argv:
-            db.drop_all()
-            db.create_all()
-        seed_foods()
-        seed_demo()
-        seed_routines()
+        seed_all(reset="--reset" in sys.argv)
         print("Seed complete. Demo logins: mona@example.com / omar@example.com, "
               f"password {DEMO_PASSWORD}")
 

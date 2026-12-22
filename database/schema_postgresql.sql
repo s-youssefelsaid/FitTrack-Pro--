@@ -9,6 +9,7 @@ CREATE TABLE users (
 	failed_login_count INTEGER NOT NULL, 
 	first_failed_at TIMESTAMP WITHOUT TIME ZONE, 
 	lockout_until TIMESTAMP WITHOUT TIME ZONE, 
+	water_target_ml INTEGER, 
 	PRIMARY KEY (user_id)
 );
 
@@ -67,6 +68,21 @@ CREATE TABLE reminders (
 );
 
 CREATE INDEX ix_reminders_user_id ON reminders (user_id);
+
+CREATE TABLE water_entries (
+	water_id SERIAL NOT NULL, 
+	user_id INTEGER NOT NULL, 
+	entry_date DATE NOT NULL, 
+	amount_ml INTEGER NOT NULL, 
+	created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL, 
+	PRIMARY KEY (water_id), 
+	CONSTRAINT ck_water_amount CHECK (amount_ml BETWEEN 50 AND 5000), 
+	FOREIGN KEY(user_id) REFERENCES users (user_id) ON DELETE CASCADE
+);
+
+CREATE INDEX ix_water_entries_entry_date ON water_entries (entry_date);
+
+CREATE INDEX ix_water_entries_user_id ON water_entries (user_id);
 
 CREATE TABLE weight_entries (
 	weight_id SERIAL NOT NULL, 

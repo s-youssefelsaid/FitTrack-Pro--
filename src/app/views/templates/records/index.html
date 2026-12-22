@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Personal records{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Personal records</h1></header>
+<div class="grid-3">
+  <section class="card stat"><h3>Current streak</h3><p class="big">{{ streaks.current }} <small>day(s)</small></p>
+    <p class="muted">{% if streaks.last %}last workout {{ streaks.last }}{% else %}no workouts yet{% endif %}</p></section>
+  <section class="card stat"><h3>Longest streak</h3><p class="big">{{ streaks.longest }} <small>day(s)</small></p>
+    <p class="muted">consecutive days with at least one workout</p></section>
+  <section class="card stat"><h3>Exercises tracked</h3><p class="big">{{ records|length }}</p></section>
+</div>
+<section class="card">
+  <h2>Best per exercise</h2>
+  {% if records %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Exercise</th><th>Heaviest</th><th>Best set volume</th><th>Most reps</th><th>Times logged</th></tr></thead>
+    <tbody>{% for r in records %}
+      <tr><td>{{ r.exercise }}</td>
+        <td>{% if r.max_resistance is not none %}{{ '%g'|format(r.max_resistance) }} kg <small class="muted">{{ r.max_resistance_date }}</small>{% else %}Body weight{% endif %}</td>
+        <td>{% if r.max_volume is not none %}{{ '%g'|format(r.max_volume) }} kg <small class="muted">{{ r.max_volume_date }}</small>{% else %}—{% endif %}</td>
+        <td>{{ r.max_reps }} <small class="muted">{{ r.max_reps_date }}</small></td><td>{{ r.sessions }}</td></tr>
+    {% endfor %}</tbody></table></div>
+    <p class="muted small">Exercise names are matched without regard to letter case. Volume = sets × reps × resistance.</p>
+  {% else %}<p class="empty-inline">Log a workout with exercise details to see your records. <a href="{{ url_for('workouts.create') }}">Log a workout</a></p>{% endif %}
+</section>
+<section class="card">
+  <h2>Longest session by activity</h2>
+  {% if longest %}
+    <ul class="plain">{% for l in longest %}<li>{{ l.activity }} · <strong>{{ l.minutes }} min</strong> <small class="muted">{{ l.date }}</small></li>{% endfor %}</ul>
+  {% else %}<p class="empty-inline">No workouts yet.</p>{% endif %}
+</section>
+{% endblock %}

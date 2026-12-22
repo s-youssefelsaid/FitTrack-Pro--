@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, csrf, confirm_delete %}
+{% block title %}Water{% endblock %}
+{% block content %}
+{% set s = summary %}
+<header class="page-head">
+  <h1>Water intake</h1>
+  <form method="get" class="inline day-picker">
+    <label for="day" class="sr-only">Day</label>
+    <input type="date" id="day" name="day" value="{{ s.day.isoformat() }}" max="{{ today }}">
+    <button class="btn btn-ghost btn-sm" type="submit">Show day</button>
+  </form>
+</header>
+<div class="grid-main-side">
+  <section class="card">
+    <h2>{{ s.day.isoformat() }}</h2>
+    <p class="big">{{ s.total }} <small>ml</small></p>
+    {% if s.target %}
+      <div class="bar" role="progressbar" aria-valuenow="{{ s.pct }}" aria-valuemin="0" aria-valuemax="100">
+        <span class="fill {{ 'ok' if s.pct >= 100 else 'warn' }}" style="width: {{ [s.pct, 100]|min }}%"></span></div>
+      <p>{{ s.pct }}% of {{ s.target }} ml{% if s.remaining %} · {{ s.remaining }} ml to go{% else %} · target reached{% endif %}</p>
+    {% else %}
+      <p class="muted">Set a daily target to see your progress.</p>
+    {% endif %}
+    {% if s.entries %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Added</th><th>Amount</th><th></th></tr></thead>
+        <tbody>{% for e in s.entries %}
+          <tr><td>{{ e.created_at.strftime('%H:%M') }}</td><td>{{ e.amount_ml }} ml</td>
+            <td class="row-actions">{{ confirm_delete(url_for('water.delete', water_id=e.water_id)) }}</td></tr>
+        {% endfor %}</tbody></table></div>
+    {% else %}
+      <p class="empty-inline">No water logged on this day.</p>
+    {% endif %}
+  </section>
+  <aside class="card">
+    <h2>Add water</h2>
+    <form method="post" novalidate>
+      {{ csrf() }}
+      {{ field("entry_date", "Date", errors, values, type="date", required=true, attrs='max="' ~ today ~ '"') }}
+      {{ field("amount_ml", "Amount (ml)", errors, values, type="number", required=true, hint="50–5000 ml", attrs='min="50" max="5000" step="1"') }}
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <div class="actions" style="margin-top:.6rem">
+      {% for q in cfg.WATER_QUICK_ADD %}
+        <form method="post" class="inline">{{ csrf() }}
+          <input type="hidden" name="entry_date" value="{{ values.get('entry_date') or today }}">
+          <input type="hidden" name="amount_ml" value="{{ q }}">
+          <button class="btn btn-ghost btn-sm" type="submit">+{{ q }} ml</button></form>
+      {% endfor %}
+    </div>
+    <h2 style="margin-top:1.2rem">Daily target</h2>
+    <form method="post" action="{{ url_for('water.target') }}" novalidate>
+      {{ csrf() }}
+      <div class="field"><label for="water_target_ml">Target (ml)</label>
+        <input id="water_target_ml" name="water_target_ml" type="number" min="500" max="8000" value="{{ current_user.water_target_ml or '' }}">
+        <small class="hint">500–8000 ml. Leave empty to remove. Not medical advice.</small></div>
+      <button class="btn btn-ghost" type="submit">Save target</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}
