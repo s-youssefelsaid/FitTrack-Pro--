@@ -60,5 +60,16 @@ def create_app(config=None):
 
     with app.app_context():
         db.create_all()
+        _add_missing_columns()
 
     return app
+
+
+def _add_missing_columns():
+    from sqlalchemy import inspect, text
+
+    columns = {c["name"] for c in inspect(db.engine).get_columns("workouts")}
+    if "routine_id" not in columns:
+        with db.engine.begin() as conn:
+            conn.execute(text("ALTER TABLE workouts ADD COLUMN routine_id INTEGER "
+                              "REFERENCES workout_routines(routine_id) ON DELETE SET NULL"))
