@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Export my data{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Export my data</h1></header>
+<section class="card narrow">
+  <p>Download your own records as CSV files you can open in Excel or Google Sheets. Only your data is included.</p>
+  <ul class="plain">
+    {% for key, label in cfg.EXPORT_TYPES.items() %}
+      <li><a href="{{ url_for('account.export_csv', kind=key) }}">{{ label }}</a> <small class="muted">· fittrack_{{ key }}_{{ cfg_today }}.csv</small></li>
+    {% endfor %}
+  </ul>
+</section>
+<a href="{{ url_for('profile.view') }}">← Back to profile</a>
+{% endblock %}
