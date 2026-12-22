@@ -1,7 +1,8 @@
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from ..services.errors import ServiceError, ValidationError
+from ..services.errors import NotFoundError, ServiceError, ValidationError
+from ..services.routine_service import RoutineService
 from ..services.workout_service import WorkoutService
 from .base import form_values, get_or_404, today_iso
 
@@ -24,7 +25,16 @@ def _form(errors=None, values=None, rows=None, workout=None, status=200):
 @login_required
 def create():
     if request.method == "GET":
-        return _form(values={"workout_date": today_iso()})
+        values, rows = {"workout_date": today_iso()}, []
+        if request.args.get("routine", "").isdigit():
+            try:
+                routine = RoutineService.get_visible(current_user, int(request.args["routine"]))
+                rows = RoutineService.as_workout_rows(routine)
+                values.update(routine_id=routine.routine_id, notes=f"From routine: {routine.title}",
+                              activity_type="Strength Training" if routine.category == "Strength" else "")
+            except NotFoundError:
+                pass
+        return _form(values=values, rows=rows)
     try:
         WorkoutService.log_workout(current_user, request.form)
     except ValidationError as e:

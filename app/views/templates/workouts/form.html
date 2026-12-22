@@ -7,6 +7,7 @@
 <section class="card">
   <form method="post" novalidate id="workoutForm">
     {{ csrf() }}
+    {% if values.get('routine_id') %}<input type="hidden" name="routine_id" value="{{ values.routine_id }}">{% endif %}
     <div class="grid-3 tight">
       {{ field("workout_date", "Date", errors, values, type="date", required=true, attrs='max="' ~ cfg_today ~ '"') }}
       {{ select("activity_type", "Activity type", cfg.ACTIVITY_TYPES, errors, values, required=true) }}

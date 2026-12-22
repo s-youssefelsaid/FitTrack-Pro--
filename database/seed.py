@@ -1,12 +1,12 @@
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
 from app import create_app
 from app.extensions import db
-from app.models import (ExerciseEntry, FitnessGoal, Food, MealEntry, User,
-                        WeightEntry, Workout)
+from app.models import (ExerciseEntry, FitnessGoal, Food, MealEntry, Reminder, RoutineExercise,
+                        RoutineShare, User, WeightEntry, Workout, WorkoutRoutine)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEMO_PASSWORD = "Fittrack123"
@@ -103,6 +103,35 @@ def seed_demo():
     db.session.commit()
 
 
+def seed_routines():
+    mona = db.session.query(User).filter_by(email="mona@example.com").first()
+    omar = db.session.query(User).filter_by(email="omar@example.com").first()
+    if mona is None or db.session.query(WorkoutRoutine).count():
+        return
+
+    def routine(owner, title, category, items, description=None):
+        r = WorkoutRoutine(owner_user_id=owner.user_id, title=title, category=category,
+                           description=description,
+                           exercises=[RoutineExercise(sequence_number=i, exercise_name=n, target_sets=s,
+                                                      target_repetitions=rp, target_resistance=w)
+                                      for i, (n, s, rp, w) in enumerate(items, start=1)])
+        db.session.add(r)
+        return r
+
+    routine(mona, "Leg day", "Strength", [("Squat", 4, 8, 40), ("Lunges", 3, 12, None),
+                                          ("Leg press", 3, 10, 80)], "Lower body strength.")
+    routine(mona, "Easy cardio", "Cardio", [("Treadmill walk", 1, 1, None), ("Bike", 1, 1, None)])
+    full_body = [("Push-up", 3, 15, None), ("Deadlift", 3, 5, 90), ("Plank", 3, 1, None)]
+    full = routine(omar, "Full body 45", "Mixed", full_body, "Omar's go-to session.")
+    db.session.flush()
+    db.session.add(RoutineShare(routine_id=full.routine_id, recipient_user_id=mona.user_id))
+    db.session.add(Reminder(user_id=mona.user_id, reminder_type="WORKOUT", reminder_time=time(18, 0),
+                            days_of_week="0,2,4", label="Evening session"))
+    db.session.add(Reminder(user_id=mona.user_id, reminder_type="MEAL", reminder_time=time(13, 0),
+                            days_of_week="0,1,2,3,4,5,6", label="Log lunch"))
+    db.session.commit()
+
+
 def main():
     app = create_app()
     with app.app_context():
@@ -111,6 +140,7 @@ def main():
             db.create_all()
         seed_foods()
         seed_demo()
+        seed_routines()
         print("Seed complete. Demo logins: mona@example.com / omar@example.com, "
               f"password {DEMO_PASSWORD}")
 

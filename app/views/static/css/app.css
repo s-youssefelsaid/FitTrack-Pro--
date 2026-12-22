@@ -119,5 +119,16 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: .35
   .grid-2, .grid-3, .grid-4, .grid-main-side, .auth-wrap, .filters, .period-form { grid-template-columns: 1fr; }
   .auth-wrap { min-height: auto; }
 }
+.routine-filters { grid-template-columns: 2fr 1fr 1fr auto; }
+.day-checks { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.check { display: inline-flex; align-items: center; gap: .35rem; color: var(--text); font-size: .9rem; }
+.check input { width: auto; }
+fieldset.field { border: 0; padding: 0; margin: 0 0 .9rem; }
+fieldset legend { font-size: .85rem; color: var(--muted); font-weight: 500; margin-bottom: .3rem; }
+.coach-item { border-bottom: 1px solid var(--border); padding: .5rem 0 .7rem; }
+.coach-item p { margin: .2rem 0; }
+details summary { cursor: pointer; color: var(--accent); font-size: .85rem; }
+@media (max-width: 1000px) { .routine-filters { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 768px) { .routine-filters { grid-template-columns: 1fr; } }
 .grid-2 > *, .grid-3 > *, .grid-4 > *, .grid-main-side > * { min-width: 0; }
 .grid-4 + .grid-2 { margin-top: 1.2rem; }

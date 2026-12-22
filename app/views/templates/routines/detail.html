@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import csrf, confirm_delete %}
+{% block title %}{{ routine.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{{ routine.title }}</h1>
+    <p class="muted">{{ routine.category }}{% if not is_owner %} · shared by {{ routine.owner.full_name }} (read-only){% endif %}</p></div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('routines.favorite', routine_id=routine.routine_id) }}" class="inline">{{ csrf() }}
+      <button class="btn btn-ghost" type="submit">{{ '★ Favorite' if is_favorite else '☆ Add to favorites' }}</button></form>
+    <a class="btn" href="{{ url_for('workouts.create', routine=routine.routine_id) }}">Log this routine</a>
+    {% if is_owner %}
+      <a class="btn btn-ghost" href="{{ url_for('routines.edit', routine_id=routine.routine_id) }}">Edit</a>
+      <a class="btn btn-ghost" href="{{ url_for('routines.share', routine_id=routine.routine_id) }}">Share</a>
+      {{ confirm_delete(url_for('routines.delete', routine_id=routine.routine_id), "Delete", "Delete this routine? Its shares and favorites are removed too.") }}
+    {% else %}
+      <form method="post" action="{{ url_for('routines.copy', routine_id=routine.routine_id) }}" class="inline">{{ csrf() }}
+        <button class="btn btn-ghost" type="submit">Copy to my routines</button></form>
+    {% endif %}
+  </div>
+</header>
+<section class="card">
+  {% if routine.description %}<p>{{ routine.description }}</p>{% endif %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Exercise</th><th>Sets</th><th>Reps</th><th>Resistance</th></tr></thead>
+    <tbody>{% for e in routine.exercises %}
+      <tr><td>{{ loop.index }}</td><td>{{ e.exercise_name }}</td><td>{{ e.target_sets }}</td><td>{{ e.target_repetitions }}</td>
+        <td>{{ ('%g kg'|format(e.target_resistance|float)) if e.target_resistance is not none else 'Body weight' }}</td></tr>
+    {% endfor %}</tbody></table></div>
+</section>
+<a href="{{ url_for('routines.index') if is_owner else url_for('routines.shared') }}">← Back</a>
+{% endblock %}

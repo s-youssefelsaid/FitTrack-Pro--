@@ -18,9 +18,9 @@
     <a href="{{ url_for('goals.index') }}" class="{{ 'active' if ep.startswith('goals') }}">Goals</a>
     {% include "partials/nav_modules.html" %}
     <a href="{{ url_for('weight.index') }}" class="{{ 'active' if ep.startswith('weight') }}">Weight</a>
-    <span class="nav-disabled" title="Scheduled for Phase 5">Routines</span>
+    <a href="{{ url_for('routines.index') }}" class="{{ 'active' if ep.startswith('routines') }}">Routines</a>
     <a href="{{ url_for('reports.index') }}" class="{{ 'active' if ep.startswith('reports') }}">Reports</a>
-    <span class="nav-disabled" title="Scheduled for Phase 5">Reminders</span>
+    <a href="{{ url_for('reminders.index') }}" class="{{ 'active' if ep.startswith('reminders') }}">Reminders</a>
     <a href="{{ url_for('profile.view') }}" class="{{ 'active' if ep.startswith('profile') }}">Profile</a>
     <form method="post" action="{{ url_for('auth.logout') }}" class="logout">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -38,6 +38,7 @@
   {% block content %}{% endblock %}
   <footer class="disclaimer">FitTrack Pro shows estimates from data you enter. It does not give medical advice.</footer>
 </main>
+<script>document.cookie = "tz_offset=" + new Date().getTimezoneOffset() + "; path=/; SameSite=Lax";</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

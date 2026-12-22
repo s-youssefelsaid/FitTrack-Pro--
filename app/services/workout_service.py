@@ -53,12 +53,21 @@ class WorkoutService:
             raise ValidationError(v.errors)
         return day, activity, minutes, notes, exercises
 
+    @staticmethod
+    def _routine_id(user: User, form):
+        from ..repositories.routine_repository import RoutineRepository
+        raw = (form.get("routine_id") or "").strip()
+        if not raw.isdigit():
+            return None
+        routine = RoutineRepository.get_visible(int(raw), user.user_id)
+        return routine.routine_id if routine else None
+
     @classmethod
     def log_workout(cls, user: User, form) -> Workout:
         rows = cls.parse_exercises(form)
         day, activity, minutes, notes, exercises = cls._validate(form, rows)
         workout = Workout(user_id=user.user_id, workout_date=day, activity_type=activity,
-                          duration_minutes=minutes, notes=notes,
+                          duration_minutes=minutes, notes=notes, routine_id=cls._routine_id(user, form),
                           exercises=[ExerciseEntry(**e) for e in exercises])
         try:
             return WorkoutRepository.add(workout)
