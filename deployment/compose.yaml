@@ -1,0 +1,13 @@
+services:
+  fittrack:
+    build:
+      context: ..
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY before starting the demo}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - fittrack-data:/app/instance
+volumes:
+  fittrack-data:
