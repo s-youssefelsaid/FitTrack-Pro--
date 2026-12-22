@@ -4,8 +4,10 @@ from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from ..services.analytics_service import AnalyticsService
+from ..services.coach_service import CoachService
 from ..services.errors import ValidationError
 from ..services.period_service import PeriodService
+from ..services.reminder_service import ReminderService
 from ..services.validator import InputValidator
 
 bp = Blueprint("dashboard", __name__)
@@ -37,4 +39,7 @@ def index():
         period=period,
         args=request.args,
         errors=errors,
+        due_reminders=ReminderService.due(current_user,
+                                          ReminderService.local_now(request.cookies.get("tz_offset"))),
+        coach=CoachService.suggestions(current_user),
     ), (400 if errors else 200)
