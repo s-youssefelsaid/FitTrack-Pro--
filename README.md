@@ -67,7 +67,7 @@ The suite includes **183 tests**, with 45 HTTP integration cases. Tests exercise
 python -m pytest -q --cov=src/app/controllers --cov=src/app/repositories --cov-fail-under=80
 ```
 
-[GitHub Actions](https://github.com/s-youssefelsaid/FitTrack-Pro--/actions) checks the 80% coverage threshold for controllers and repositories, builds the image and verifies a demo login. The [responsive checks](scripts/nfr05_responsive.py) exercise eight pages at 360, 768 and 1366 pixels in Chrome, Firefox and Edge. Download the screenshots and results from a completed workflow run.
+[GitHub Actions](https://github.com/s-youssefelsaid/FitTrack-Pro--/actions) checks the 80% coverage threshold for controllers and repositories, builds the image and verifies a demo login. The [responsive checks](scripts/nfr05_responsive.py) exercise twelve pages at 360, 768 and 1366 pixels in Chrome, Firefox and Edge. Download the screenshots and results from a completed workflow run.
 
 ## Project history
 
@@ -75,4 +75,6 @@ Built by [Youssef Hassan Elsaid](https://github.com/s-youssefelsaid) and [Ali El
 
 [Requirements](docs/Phase-2/Phase2.pdf) · [System design](docs/Phase-3/Phase3.pdf) · [Prototype report](docs/Phase-4/FitTrack_Pro_Phase4_Report.pdf) · [Final report](docs/Phase-5/FinalReport.pdf)
 
-The reports describe the [original 24-feature release](https://github.com/s-youssefelsaid/FitTrack-Pro--/tree/1deb59689876dcb63d7592b77ab402d187cce917). The extended version adds hydration tracking, CSV exports, personal records, workout streaks and account deletion. The Python application now lives in `src/app`.
+[Version 2 requirements](docs/v2/SRS-v2.pdf) · [Version 2 design and sequence diagrams](docs/v2/Design-v2.pdf) · [Feature tests](tests/test_req_evolution.py)
+
+The Phase 2–5 reports describe the [original 24-feature release](https://github.com/s-youssefelsaid/FitTrack-Pro--/tree/1deb59689876dcb63d7592b77ab402d187cce917). The extended version adds hydration tracking, CSV exports, personal records, workout streaks and account deletion. The Python application now lives in `src/app`.
