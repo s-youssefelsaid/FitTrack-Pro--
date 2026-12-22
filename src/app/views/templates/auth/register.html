@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, csrf %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <h1>FitTrack <span>Pro</span></h1>
+    <p>Create your account. Goals are personal targets, not medical advice.</p>
+  </div>
+  <section class="card auth-card">
+    <h2>Create account</h2>
+    <form method="post" novalidate>
+      {{ csrf() }}
+      {{ field("full_name", "Full name", errors, values, required=true, hint="2–60 characters", attrs='autocomplete="name"') }}
+      {{ field("email", "Email", errors, values, type="email", required=true, attrs='autocomplete="email"') }}
+      {{ field("password", "Password", errors, values, type="password", required=true, hint="At least 8 characters with a letter and a digit", attrs='autocomplete="new-password"') }}
+      {{ field("confirm_password", "Confirm password", errors, values, type="password", required=true, attrs='autocomplete="new-password"') }}
+      {{ field("height_cm", "Height (cm)", errors, values, type="number", hint="Optional, 50–250", attrs='step="0.1" min="50" max="250"') }}
+      <button type="submit" class="btn btn-block">Sign up</button>
+    </form>
+    <p>Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </section>
+</div>
+{% endblock %}

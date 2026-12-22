@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, csrf %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-brand">
+    <h1>FitTrack <span>Pro</span></h1>
+    <p>Log workouts, meals and weight. See your progress clearly.</p>
+  </div>
+  <section class="card auth-card">
+    <h2>Log in</h2>
+    <form method="post" novalidate>
+      {{ csrf() }}
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ field("email", "Email", errors, values, type="email", required=true, attrs='autocomplete="email"') }}
+      {{ field("password", "Password", errors, values, type="password", required=true, attrs='autocomplete="current-password"') }}
+      <button type="submit" class="btn btn-block">Log in</button>
+    </form>
+    <p class="hint">After 5 failed attempts the account is locked for 15 minutes.</p>
+    <p>No account yet? <a href="{{ url_for('auth.register') }}">Sign up</a></p>
+  </section>
+</div>
+{% endblock %}
