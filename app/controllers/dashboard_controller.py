@@ -1,10 +1,12 @@
-from flask import Blueprint, redirect, render_template, url_for
+from datetime import date
+
+from flask import Blueprint, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
-from ..services.nutrition_service import NutritionService
-from ..services.progress_service import ProgressService
-from ..services.weight_service import WeightService
-from ..services.workout_service import WorkoutService
+from ..services.analytics_service import AnalyticsService
+from ..services.errors import ValidationError
+from ..services.period_service import PeriodService
+from ..services.validator import InputValidator
 
 bp = Blueprint("dashboard", __name__)
 
@@ -19,10 +21,20 @@ def home():
 @bp.route("/dashboard")
 @login_required
 def index():
+    errors = {}
+    v = InputValidator()
+    day = v.date_value("day", request.args.get("day"), required=False, label="Day") or date.today()
+    errors.update(v.errors)
+    try:
+        period = PeriodService.resolve(request.args)
+    except ValidationError as e:
+        errors.update(e.errors)
+        period = PeriodService.preset("this_week", date.today())
     return render_template(
         "dashboard/index.html",
-        progress=ProgressService.active_progress(current_user),
-        nutrition=NutritionService.day_summary(current_user),
-        recent=WorkoutService.recent(current_user, 5),
-        latest_weight=WeightService.latest(current_user),
-    )
+        summary=AnalyticsService.day_summary(current_user, day),
+        charts=AnalyticsService.charts(current_user, period),
+        period=period,
+        args=request.args,
+        errors=errors,
+    ), (400 if errors else 200)

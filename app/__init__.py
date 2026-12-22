@@ -2,11 +2,14 @@ import os
 
 from flask import Flask, render_template, session
 
-from .config import Config
+from .config import CONFIGS
 from .extensions import csrf, db, login_manager
 
 
-def create_app(config_class=Config):
+def create_app(config=None):
+    if config is None:
+        config = os.environ.get("FLASK_CONFIG", "development")
+    config_class = CONFIGS[config] if isinstance(config, str) else config
     app = Flask(
         __name__,
         template_folder="views/templates",
@@ -14,6 +17,8 @@ def create_app(config_class=Config):
         instance_relative_config=True,
     )
     app.config.from_object(config_class)
+    if config_class.__name__ == "ProductionConfig" and not os.environ.get("SECRET_KEY"):
+        raise RuntimeError("Set the SECRET_KEY environment variable for production.")
     os.makedirs(app.instance_path, exist_ok=True)
 
     db.init_app(app)

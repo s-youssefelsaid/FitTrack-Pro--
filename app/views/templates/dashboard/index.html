@@ -2,71 +2,131 @@
 {% from "partials/progress.html" import progress_card %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
+{% set s = summary %}
 <header class="page-head">
   <div><h1>Hello, {{ current_user.full_name.split(' ')[0] }}</h1>
-    <p class="muted">Today · {{ cfg_today }}</p></div>
-  <div class="actions">
-    <a class="btn" href="{{ url_for('workouts.create') }}">+ Log workout</a>
-    <a class="btn btn-ghost" href="{{ url_for('meals.index') }}">+ Log meal</a>
-  </div>
+    <p class="muted">Summary for {{ s.day.isoformat() }}</p></div>
+  <form method="get" class="inline day-picker">
+    <label for="day" class="sr-only">Day</label>
+    <input type="date" id="day" name="day" value="{{ s.day.isoformat() }}" max="{{ cfg_today }}">
+    {% if args.get('period') %}<input type="hidden" name="period" value="{{ args.period }}">{% endif %}
+    <button class="btn btn-ghost btn-sm" type="submit">Show day</button>
+  </form>
 </header>
+{% if errors.get('day') %}<div class="flash flash-error">{{ errors.day }}</div>{% endif %}
 
-{% if not progress and not recent and not nutrition.count and not latest_weight %}
+{% if s.is_new %}
   <section class="card empty">
     <h2>Getting started</h2>
-    <p>Create a goal, log your first workout or meal, and record your weight. Your progress will appear here.</p>
+    <p>Welcome to FitTrack Pro. Create a goal, log your first workout or meal and record your weight — your summary will appear here.</p>
+    <div class="actions" style="justify-content:center">
+      <a class="btn" href="{{ url_for('goals.create') }}">Create a goal</a>
+      <a class="btn btn-ghost" href="{{ url_for('workouts.create') }}">Log a workout</a>
+      <a class="btn btn-ghost" href="{{ url_for('meals.index') }}">Log a meal</a>
+      <a class="btn btn-ghost" href="{{ url_for('weight.index') }}">Record weight</a>
+    </div>
   </section>
 {% endif %}
 
-<div class="grid-3">
+<div class="grid-4">
   <section class="card stat">
-    <h3>Calories today</h3>
-    {% if nutrition.count %}
-      <p class="big">{{ '%g'|format(nutrition.calories) }} <small>kcal</small></p>
-      {% if nutrition.goal %}<p class="muted">Target {{ '%g'|format(nutrition.goal.target) }} kcal ·
-        {% if nutrition.goal.over %}{{ '%g'|format(nutrition.goal.over) }} over{% else %}{{ '%g'|format(nutrition.goal.remaining) }} remaining{% endif %}</p>
-      {% else %}<p class="muted"><a href="{{ url_for('goals.create', type='CALORIES') }}">Set a calorie goal</a></p>{% endif %}
+    <h3>Workouts</h3>
+    {% if s.sessions %}
+      <p class="big">{{ s.sessions }}</p><p class="muted">{{ s.minutes }} minutes in total</p>
     {% else %}
-      <p class="empty-inline">No meals logged today. <a href="{{ url_for('meals.index') }}">Log a meal</a></p>
+      <p class="empty-inline">No workouts on this day. <a href="{{ url_for('workouts.create') }}">Log a workout</a></p>
     {% endif %}
   </section>
   <section class="card stat">
-    <h3>Workouts (recent)</h3>
-    {% if recent %}
-      <p class="big">{{ recent|length }}</p><p class="muted">latest: {{ recent[0].activity_type }} on {{ recent[0].workout_date }}</p>
+    <h3>Calories consumed</h3>
+    {% set n = s.nutrition %}
+    {% if n.count %}
+      <p class="big">{{ '%g'|format(n.calories) }} <small>kcal</small></p>
+      {% if n.goal %}<p class="muted">Target {{ '%g'|format(n.goal.target) }} ·
+        {% if n.goal.over %}{{ '%g'|format(n.goal.over) }} over{% else %}{{ '%g'|format(n.goal.remaining) }} remaining{% endif %}</p>
+      {% else %}<p class="muted"><a href="{{ url_for('goals.create', type='CALORIES') }}">Set a calorie goal</a> to compare</p>{% endif %}
     {% else %}
-      <p class="empty-inline">No workouts yet. <a href="{{ url_for('workouts.create') }}">Log a workout</a></p>
+      <p class="empty-inline">No meals logged on this day. <a href="{{ url_for('meals.index', day=s.day.isoformat()) }}">Log a meal</a></p>
+    {% endif %}
+  </section>
+  <section class="card stat">
+    <h3>Calories burned <small class="muted">(estimated)</small></h3>
+    {% set b = s.burn %}
+    {% if not s.sessions %}
+      <p class="empty-inline">Not enough data: no workouts on this day.</p>
+    {% elif b.counted == 0 %}
+      <p class="empty-inline">Not enough data: {{ 'record your weight first' if not s.latest_weight else 'activity type has no MET value' }}.</p>
+    {% else %}
+      <p class="big">{{ '%g'|format(b.kcal) }} <small>kcal</small></p>
+      {% if b.excluded %}<p class="muted">{{ b.excluded }} workout(s) left out (no weight or no MET value)</p>{% endif %}
     {% endif %}
   </section>
   <section class="card stat">
     <h3>Latest weight</h3>
-    {% if latest_weight %}
-      <p class="big">{{ '%g'|format(latest_weight.weight_kg|float) }} <small>kg</small></p><p class="muted">{{ latest_weight.measurement_date }}</p>
+    {% if s.latest_weight %}
+      <p class="big">{{ '%g'|format(s.latest_weight.weight_kg|float) }} <small>kg</small></p><p class="muted">{{ s.latest_weight.measurement_date }}</p>
     {% else %}
       <p class="empty-inline">No weight recorded. <a href="{{ url_for('weight.index') }}">Record weight</a></p>
     {% endif %}
   </section>
 </div>
 
+{% include "partials/dashboard_extras.html" ignore missing %}
+
 <section class="card">
   <h2>Goal progress</h2>
-  {% if progress %}
-    <div class="grid-2">{% for p in progress %}{{ progress_card(p) }}{% endfor %}</div>
+  {% if s.progress %}
+    <div class="grid-2">{% for p in s.progress %}{{ progress_card(p) }}{% endfor %}</div>
   {% else %}
     <p class="empty-inline">No active goals. <a href="{{ url_for('goals.create') }}">Create a goal</a></p>
   {% endif %}
 </section>
 
 <section class="card">
-  <h2>Recent workouts</h2>
-  {% if recent %}
-  <div class="table-wrap"><table>
-    <thead><tr><th>Date</th><th>Activity</th><th>Minutes</th><th>Exercises</th></tr></thead>
-    <tbody>{% for w in recent %}
-      <tr><td><a href="{{ url_for('workouts.detail', workout_id=w.workout_id) }}">{{ w.workout_date }}</a></td>
-          <td>{{ w.activity_type }}</td><td>{{ w.duration_minutes }}</td><td>{{ w.exercises|length }}</td></tr>
-    {% endfor %}</tbody></table></div>
-  {% else %}<p class="muted">Your workouts will appear here.</p>{% endif %}
+  <div class="page-head" style="margin-bottom:.6rem">
+    <h2 style="margin:0">Trends · {{ cfg.PERIOD_PRESETS[period.preset] }} <small class="muted">{{ period.label }}</small></h2>
+  </div>
+  {% with keep = ({'day': args.day} if args.get('day') else {}), current = period.preset %}
+    {% include "partials/period_form.html" %}
+  {% endwith %}
+  {% set c = charts %}
+  <div class="grid-3 summary-tiles">
+    <div><span class="muted">Sessions</span><p class="big">{{ c.sessions }}</p></div>
+    <div><span class="muted">Minutes</span><p class="big">{{ c.total_minutes }}</p></div>
+    <div><span class="muted">Avg daily calories</span>
+      <p class="big">{% if c.avg_kcal is not none %}{{ '%g'|format(c.avg_kcal) }}{% else %}—{% endif %}</p>
+      <small class="muted">{% if c.logged_days %}over {{ c.logged_days }} logged day(s){% else %}Not enough data: no meals in this period{% endif %}</small></div>
+  </div>
+  <div class="grid-3">
+    <div class="chart-box"><h3>Workout minutes per day</h3>
+      {% if c.has_workouts %}<canvas id="chMinutes" aria-label="Workout minutes per day"></canvas>
+      {% else %}<p class="empty-inline">No workouts in this period. <a href="{{ url_for('workouts.create') }}">Log a workout</a></p>{% endif %}</div>
+    <div class="chart-box"><h3>Calories per day</h3>
+      {% if c.has_meals %}<canvas id="chCalories" aria-label="Calories per day with target"></canvas>
+      {% else %}<p class="empty-inline">No meals in this period. <a href="{{ url_for('meals.index') }}">Log a meal</a></p>{% endif %}</div>
+    <div class="chart-box"><h3>Weight</h3>
+      {% if c.has_weights %}<canvas id="chWeight" aria-label="Weight over time"></canvas>
+      {% else %}<p class="empty-inline">No weight entries in this period. <a href="{{ url_for('weight.index') }}">Record weight</a></p>{% endif %}</div>
+  </div>
 </section>
-<p class="muted small">Charts, estimated calories burned, Smart Coach and reminders arrive in the final phase.</p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>
+<script>
+  const C = {{ charts|tojson }};
+  const axis = { ticks: { color: '#A0A0A8' }, grid: { color: '#2B2B30' } };
+  const opts = (y) => ({ responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#E8E8EA' } } },
+    scales: { x: axis, y: { ...axis, title: { display: true, text: y, color: '#A0A0A8' } } } });
+  const el = (id) => document.getElementById(id);
+  if (el('chMinutes')) new Chart(el('chMinutes'), { type: 'bar',
+    data: { labels: C.labels, datasets: [{ label: 'Minutes', data: C.minutes, backgroundColor: '#B6F23A' }] }, options: opts('minutes') });
+  if (el('chCalories')) {
+    const ds = [{ label: 'Calories', data: C.calories, borderColor: '#5BC0EB', backgroundColor: '#5BC0EB', spanGaps: false }];
+    if (C.target) ds.push({ label: 'Target', data: C.labels.map(() => C.target), borderColor: '#F2B33A', borderDash: [6, 6], pointRadius: 0 });
+    new Chart(el('chCalories'), { type: 'line', data: { labels: C.labels, datasets: ds }, options: opts('kcal') });
+  }
+  if (el('chWeight')) new Chart(el('chWeight'), { type: 'line',
+    data: { labels: C.weight.map(p => p.x), datasets: [{ label: 'Weight', data: C.weight.map(p => p.y), borderColor: '#B6F23A', tension: .25 }] }, options: opts('kg') });
+</script>
 {% endblock %}

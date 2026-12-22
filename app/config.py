@@ -21,11 +21,26 @@ class Config:
     WTF_CSRF_ENABLED = True
 
 
+class DevelopmentConfig(Config):
+    DEBUG = True
+
+
 class TestConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "test"
+
+
+class ProductionConfig(Config):
+    DEBUG = False
+
+
+CONFIGS = {
+    "development": DevelopmentConfig,
+    "testing": TestConfig,
+    "production": ProductionConfig,
+}
 
 
 MAX_FAILED_LOGINS = 5
@@ -66,3 +81,22 @@ FOOD_CAL_MIN, FOOD_CAL_MAX = 0, 5000
 MACRO_MIN, MACRO_MAX = 0, 1000
 
 WEIGHT_MIN, WEIGHT_MAX = 20, 400
+
+MET_VALUES = {
+    "Running": 9.8,
+    "Walking": 3.5,
+    "Cycling": 7.5,
+    "Swimming": 8.0,
+    "Strength Training": 5.0,
+    "Yoga": 2.5,
+    "HIIT": 8.0,
+}
+
+RANGE_MAX_DAYS = 366
+PERIOD_PRESETS = {
+    "this_week": "This week",
+    "last_7": "Last 7 days",
+    "this_month": "This month",
+    "last_30": "Last 30 days",
+    "custom": "Custom range",
+}

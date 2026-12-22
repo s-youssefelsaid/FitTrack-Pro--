@@ -32,7 +32,16 @@ body.public .content { margin: 0 auto; }
 .card.narrow { max-width: 560px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.grid-4 > .card { margin-bottom: 0; }
+.grid-4 + .card, .grid-4 + section { margin-top: 1.2rem; }
 .grid-2.tight, .grid-3.tight { gap: .8rem; }
+.period-form { display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: .8rem; align-items: end; margin-bottom: 1rem; }
+.period-form .field { margin-bottom: 0; }
+.period-form .hint { grid-column: 1 / -1; }
+.summary-tiles { margin-bottom: 1rem; }
+.chart-box { min-width: 0; }
+.chart-box canvas { height: 220px !important; width: 100% !important; }
 .grid-main-side { display: grid; grid-template-columns: 2fr 1fr; gap: 1.2rem; align-items: start; }
 .grid-2 > .card, .grid-3 > .card, .grid-main-side > .card { margin-bottom: 0; }
 .grid-2 + .card, .grid-3 + .card, .grid-main-side + .card { margin-top: 1.2rem; }
@@ -97,7 +106,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: .35
 .auth-wrap { display: grid; grid-template-columns: 1fr 420px; gap: 2rem; align-items: center; min-height: 80vh; }
 .auth-brand h1 { font-size: 2.6rem; } .auth-brand p { color: var(--muted); font-size: 1.1rem; }
 @media (max-width: 1000px) {
-  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  .period-form { grid-template-columns: 1fr 1fr; }
   .filters { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 768px) {
@@ -106,6 +116,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; } ul.plain li { padding: .35
   .sidebar { display: none; position: static; height: auto; }
   .nav-toggle:checked ~ .sidebar { display: flex; }
   .content { padding: 1rem; }
-  .grid-2, .grid-3, .grid-main-side, .auth-wrap, .filters { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4, .grid-main-side, .auth-wrap, .filters, .period-form { grid-template-columns: 1fr; }
   .auth-wrap { min-height: auto; }
 }
+.grid-2 > *, .grid-3 > *, .grid-4 > *, .grid-main-side > * { min-width: 0; }
+.grid-4 + .grid-2 { margin-top: 1.2rem; }

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Run unit tests
+        run: python -m pytest -q --cov=app --cov-report=term --cov-report=xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t fittrack-pro:ci .
+      - name: Run container
+        run: docker run -d --name fittrack -p 8000:8000 -e SECRET_KEY=ci-only-secret fittrack-pro:ci
+      - name: Verify the app answers
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/login > /dev/null; then
+              echo "App is up"; exit 0
+            fi
+            sleep 2
+          done
+          docker logs fittrack
+          exit 1
+      - name: Verify login works in the container
+        run: |
+          curl -fsS -c jar.txt http://127.0.0.1:8000/login -o login.html
+          TOKEN=$(grep -o 'name="csrf_token" value="[^"]*"' login.html | head -1 | sed 's/.*value="//;s/"//')
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' -b jar.txt -c jar.txt \
+            --data-urlencode "csrf_token=$TOKEN" \
+            --data-urlencode "email=mona@example.com" \
+            --data-urlencode "password=Fittrack123" \
+            http://127.0.0.1:8000/login)
+          echo "POST /login -> $CODE"
+          test "$CODE" = "302"
+      - name: Stop container
+        if: always()
+        run: docker rm -f fittrack || true
