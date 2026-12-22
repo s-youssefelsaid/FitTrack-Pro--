@@ -1,0 +1,42 @@
+{% macro field(name, label, errors, values, type="text", required=false, hint=None, attrs="") -%}
+  <div class="field {{ 'has-error' if errors.get(name) }}">
+    <label for="{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}"
+           value="{{ values.get(name, '') if type != 'password' else '' }}"
+           {% if required %}required{% endif %} {{ attrs|safe }}
+           {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %}>
+    {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+    {% if errors.get(name) %}<small class="error" id="{{ name }}-err">{{ errors[name] }}</small>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro select(name, label, options, errors, values, required=false, blank="Choose…") -%}
+  <div class="field {{ 'has-error' if errors.get(name) }}">
+    <label for="{{ name }}">{{ label }}{% if required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
+    <select id="{{ name }}" name="{{ name }}" {% if required %}required{% endif %}>
+      <option value="">{{ blank }}</option>
+      {% for opt in options %}
+        {% set val = opt[0] if opt is not string else opt %}
+        {% set text = opt[1] if opt is not string else opt %}
+        <option value="{{ val }}" {{ 'selected' if values.get(name)|string == val|string }}>{{ text }}</option>
+      {% endfor %}
+    </select>
+    {% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro textarea(name, label, errors, values, maxlength=500) -%}
+  <div class="field {{ 'has-error' if errors.get(name) }}">
+    <label for="{{ name }}">{{ label }}</label>
+    <textarea id="{{ name }}" name="{{ name }}" maxlength="{{ maxlength }}" rows="3">{{ values.get(name, '') or '' }}</textarea>
+    {% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{%- endmacro %}
+
+{% macro confirm_delete(action, label="Delete", message="Delete this record? This cannot be undone.") -%}
+  <form method="post" action="{{ action }}" class="inline" onsubmit="return confirm('{{ message }}');">
+    {{ csrf() }}<button type="submit" class="btn btn-danger btn-sm">{{ label }}</button>
+  </form>
+{%- endmacro %}
