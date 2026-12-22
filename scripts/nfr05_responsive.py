@@ -26,9 +26,9 @@ CHECK = """() => {
 }"""
 
 
-def run(browser_type, name):
+def run(browser_type, name, **launch_options):
     results = []
-    browser = browser_type.launch()
+    browser = browser_type.launch(**launch_options)
     for width in WIDTHS:
         page = browser.new_page(viewport={"width": width, "height": 900})
         page.goto(BASE + "/login")
@@ -37,13 +37,14 @@ def run(browser_type, name):
         page.click("button[type=submit]")
         page.wait_for_load_state()
         for label, url in PAGES:
-            page.goto(BASE + url)
+            response = page.goto(BASE + url)
+            assert response.ok and page.locator(".sidebar").count() and "/login" not in page.url
             page.wait_for_timeout(600)
             r = page.evaluate(CHECK)
             ok = r["noHScroll"] and r["clipped"] == 0 and r["smallCharts"] == 0
             shot = f"{OUT}/{name}_{width}_{label.replace(' ', '_')}.png"
-            page.screenshot(path=shot, full_page=False)
-            results.append({"browser": name, "width": width, "page": label, "pass": ok, **r})
+            page.screenshot(path=shot, full_page=True)
+            results.append({"browser": name, "version": browser.version, "width": width, "page": label, "pass": ok, **r})
         page.close()
     browser.close()
     return results
@@ -53,14 +54,18 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     all_results = []
     with sync_playwright() as p:
-        for bt, name in ((p.chromium, "chromium"), (p.firefox, "firefox"), (p.webkit, "webkit")):
+        for bt, name in [(p.chromium, "chrome"), (p.firefox, "firefox"), (p.chromium, "msedge")]:
+            options = {} if name == "firefox" else {"channel": name}
             try:
-                all_results += run(bt, name)
+                all_results += run(bt, name, **options)
             except Exception as exc:
-                print(f"{name}: not available ({str(exc).splitlines()[0]})")
+                print(f"{name}: {str(exc)[:350]}")
     json.dump(all_results, open(f"{OUT}/results.json", "w"), indent=1)
     passed = sum(r["pass"] for r in all_results)
     print(f"{passed}/{len(all_results)} checks passed")
     for r in all_results:
         if not r["pass"]:
             print("FAIL", r)
+
+    if passed != len(PAGES) * len(WIDTHS) * 3:
+        sys.exit(1)
