@@ -8,7 +8,8 @@ BASE = os.environ.get("BASE_URL", "http://127.0.0.1:5055")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "nfr05"
 PAGES = [("Dashboard", "/dashboard"), ("Goals", "/goals/"), ("Log Workout", "/workouts/new"),
          ("History", "/history/"), ("Log Meal", "/nutrition/"), ("Weight", "/weight/"),
-         ("Routines", "/routines/"), ("Reports", "/reports/")]
+         ("Routines", "/routines/"), ("Reports", "/reports/"), ("Water", "/water/"),
+         ("Records", "/records/"), ("Export", "/account/export"), ("Account deletion", "/account/delete")]
 WIDTHS = [360, 768, 1366]
 
 CHECK = """() => {

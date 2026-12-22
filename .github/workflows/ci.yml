@@ -77,7 +77,7 @@ jobs:
           python -m playwright install --with-deps firefox
           test -x /opt/google/chrome/chrome || python -m playwright install chrome
           test -x /opt/microsoft/msedge/msedge || python -m playwright install msedge
-      - name: Check eight pages at three widths in Chrome, Firefox and Edge
+      - name: Check twelve pages at three widths in Chrome, Firefox and Edge
         run: |
           python -m database.seed
           python -m flask --app wsgi run --no-reload --no-debugger --port 5055 > /tmp/fittrack-server.log 2>&1 &
