@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "partials/forms.html" import field, select, csrf %}
+{% block title %}{{ 'Edit goal' if goal else 'Add goal' }}{% endblock %}
+{% block content %}
+<header class="page-head"><h1>{{ 'Edit goal' if goal else 'Add goal' }}</h1></header>
+<section class="card narrow">
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {% if goal %}
+      <div class="field"><label>Type</label><p><strong>{{ goal.type_label }}</strong> ({{ goal.unit }})</p></div>
+    {% else %}
+      {% set opts = [] %}
+      {% for key, spec in cfg.GOAL_TYPES.items() %}
+        {% set _ = opts.append((key, spec.label ~ ' (' ~ spec.unit ~ ', ' ~ spec.min ~ '–' ~ spec.max ~ ')')) %}
+      {% endfor %}
+      {{ select("goal_type", "Goal type", opts, errors, values, required=true) }}
+    {% endif %}
+    {{ field("title", "Title", errors, values, required=true, attrs='maxlength="80"') }}
+    {{ field("target_value", "Target value", errors, values, type="number", required=true, attrs='step="0.1"') }}
+    {{ field("start_date", "Start date", errors, values, type="date", required=true) }}
+    {{ field("end_date", "End date", errors, values, type="date", hint="Optional") }}
+    <p class="notice">Goals are personal targets, not medical advice.</p>
+    <div class="actions">
+      <button type="submit" class="btn">Save goal</button>
+      <a class="btn btn-ghost" href="{{ url_for('goals.index') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
